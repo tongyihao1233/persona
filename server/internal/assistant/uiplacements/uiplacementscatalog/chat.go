@@ -189,7 +189,7 @@ func chatRegionDecls() []regionDecl {
 				webEntry("core/conversation.direction-handoff", hidden),
 				webEntry("core/conversation.rewind-list", hidden),
 				scopedOnlyEntry("core/conversation.chat-width", "web:regular", hidden, "web"),
-				hostedEntry(ConversationBotChats, hidden, "web"),
+				hostedEntry(ConversationBotChats, hidden, "web", "android"),
 			},
 		},
 		{
@@ -483,6 +483,13 @@ func chatRegionDecls() []regionDecl {
 				webEntry("core/message.selection-translate", pinned),
 				webEntry("core/message.selection-ask-on-side", pinned),
 				webEntry("core/message.selection-add-image", pinned).webBoth(hidden),
+			},
+		},
+		{
+			id: "core/link-routing", domain: "chat", countRule: CountRuleNone,
+			entries: []entryDecl{
+				webEntry("core/link-routing.choose-machine", hidden),
+				webEntry("core/link-routing.remember-rule", hidden),
 			},
 		},
 		{

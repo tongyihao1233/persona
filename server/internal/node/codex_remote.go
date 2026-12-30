@@ -1247,7 +1247,7 @@ func (n *Node) sendCodexInterjection(ctx context.Context, id, text string) error
 }
 
 func (n *Node) sendCodexInput(ctx context.Context, id, text string, images []proto.Image, opts codexInputOptions) error {
-	n.suggests.DropNative(id)
+	n.listPolicy.Suggestions().DropNative(id)
 	decision, planDecision := ctx.Value(codexPlanDecisionKey{}).(codexPlanDecision)
 	selectionText := text
 	if opts.literal {
@@ -1856,7 +1856,7 @@ func (c *codexRemote) message(m agentexec.CodexMessage) {
 	c.threads[ev.ThreadID] = t
 	c.mu.Unlock()
 	if dropSuggest {
-		c.n.suggests.DropNative(t.publicID)
+		c.n.listPolicy.Suggestions().DropNative(t.publicID)
 	}
 	if sampleOK {
 		c.maybeSampleThread(t, sampleTurnID, true)
