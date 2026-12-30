@@ -669,19 +669,27 @@ func (n *Node) refreshPaneStrict(ctx context.Context, pane string) error {
 	return n.refreshHostForPaneStrict(ctx, h, pane)
 }
 
-// confirmHerdrPaneGone reconciles pane_not_found against current discovery for moved or reused panes.
+// confirmHerdrPaneGone reconciles a pane_not_found reply with current discovery. The session may have
+// moved to another pane, or the old pane may already be back in use.
 func (n *Node) confirmHerdrPaneGone(ctx context.Context, id, pane string) error {
-	return sessionexec.ConfirmPaneGone(ctx, id, pane, n.refreshPaneStrict,
-		func(s string) bool { _, running := n.panes.View().AgentOK(s); return running },
-		func(p string) bool {
-			l, _ := n.panes.View().LayoutOf(host.ParsePane(p).Kind)
-			for row := range l.Panes() {
-				if row.PaneID == p {
-					return true
-				}
-			}
-			return false
-		}, orca.TerminalChangedRefusal)
+	h, _, err := n.paneHost(pane)
+	if err != nil {
+		return err
+	}
+	if err := n.refreshHostForPaneStrict(ctx, h, pane); err != nil {
+		return err
+	}
+	v := n.panes.View()
+	if _, running := v.AgentOK(id); running {
+		return orca.TerminalChangedRefusal()
+	}
+	l, _ := v.LayoutOf(h.Kind())
+	for p := range l.Panes() {
+		if p.PaneID == pane {
+			return orca.TerminalChangedRefusal()
+		}
+	}
+	return nil
 }
 
 // stoppable checks that session id's agent may be stopped now (retire: only a still one) and holds its typing lock

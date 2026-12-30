@@ -24,12 +24,12 @@ func ResolveStop(cause proto.StopCause, retire, closeTerminal, automatic bool) (
 }
 
 // StopPaneCheckOutcome classifies a post-saveStopCause live pane re-verification.
-type StopPaneCheckOutcome int
+type StopPaneCheckOutcome struct{ code int }
 
-const (
-	StopPaneConfirmed StopPaneCheckOutcome = iota
-	StopPaneGone
-	StopPaneChanged
+var (
+	StopPaneConfirmed = StopPaneCheckOutcome{code: 0}
+	StopPaneGone      = StopPaneCheckOutcome{code: 1}
+	StopPaneChanged   = StopPaneCheckOutcome{code: 2}
 )
 
 // ClassifyStopPaneRecheck evaluates whether session id still owns expectedPane after a blocking
@@ -78,23 +78,4 @@ func RecheckStopPane(
 		}
 		return false, nil
 	}
-}
-
-// ConfirmPaneGone verifies after a pane_not_found reply that neither id is running elsewhere
-// nor the old pane is present in the refreshed layout.
-func ConfirmPaneGone(
-	ctx context.Context,
-	id, pane string,
-	refresh func(context.Context, string) error,
-	agentRunning func(string) bool,
-	paneInLayout func(string) bool,
-	changedErr func() error,
-) error {
-	if err := refresh(ctx, pane); err != nil {
-		return err
-	}
-	if agentRunning(id) || paneInLayout(pane) {
-		return changedErr()
-	}
-	return nil
 }
